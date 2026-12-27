@@ -250,6 +250,14 @@ const GUIDE_CONTENT = {
   ],
   patches: [
     {
+      version: "v1.6",
+      date: "2026-12-27",
+      changes: [
+        "'남은 근무일 하루 기대 시간' 추가 (남은 근무일에 하루 평균 몇 시간씩 채우면 되는지 표시)",
+        "통계 카드를 '월 기본 정보'와 '내 근무 현황'으로 구분",
+      ],
+    },
+    {
       version: "v1.5.1",
       date: "2026-10-05",
       changes: [
@@ -839,6 +847,17 @@ export default function WorkHoursTracker() {
   );
   const workdDayVsRequiredDiffMinutes =
     adjustedTotalMinutes - workedDayExpectedMinutes;
+  const remainingDayCount = workdayCount - workedDayCount;
+  const neededMinutes = Math.max(0, remainMinutes);
+  // 남은 근무일이 없는데 시간이 부족하면 나눌 수 없으므로 null
+  const neededDailyMinutes =
+    neededMinutes === 0
+      ? 0
+      : remainingDayCount > 0
+      ? Math.ceil(neededMinutes / remainingDayCount)
+      : null;
+  const neededDailyLabel =
+    neededDailyMinutes === null ? "-" : minutesToHHMM(neededDailyMinutes);
 
   const monthNames = [
     "1월",
@@ -1434,7 +1453,11 @@ export default function WorkHoursTracker() {
               ))}
             </div>
 
-            <hr className="border-gray-200" />
+            <div className="flex items-center gap-3 text-[11px] text-gray-500">
+              <hr className="flex-1 border-gray-200" />
+              월 기본 정보
+              <hr className="flex-1 border-gray-200" />
+            </div>
 
             <div className="relative bg-gray-100 rounded-xl px-2 py-3 text-center">
               <p className="text-[11px] text-gray-500 mb-1 flex items-center justify-center gap-1">
@@ -1573,6 +1596,13 @@ export default function WorkHoursTracker() {
                 {minutesToHHMM(avgDailyRequiredMinutes)}
               </p>
             </div>
+
+            <div className="flex items-center gap-3 text-[11px] text-gray-500">
+              <hr className="flex-1 border-gray-200" />
+              내 근무 현황
+              <hr className="flex-1 border-gray-200" />
+            </div>
+
             <div className="relative bg-gray-100 rounded-xl px-2 py-3 text-center">
               <p className="text-[11px] text-gray-500 mb-1 flex items-center justify-center gap-1">
                 기대 대비 초과/미달 누적 시간
@@ -1655,6 +1685,74 @@ export default function WorkHoursTracker() {
               >
                 {workdDayVsRequiredDiffMinutes >= 0 ? "+" : "-"}
                 {minutesToHHMM(Math.abs(workdDayVsRequiredDiffMinutes))}
+              </p>
+            </div>
+            <div className="relative bg-gray-100 rounded-xl px-2 py-3 text-center">
+              <p className="text-[11px] text-gray-500 mb-1 flex items-center justify-center gap-1">
+                남은 근무일 하루 기대 시간
+                <span className="group cursor-default">
+                  <Info size={12} className="text-gray-500" />
+                  <span className="absolute bottom-full left-1/2 -translate-x-1/2 -mb-2 w-72 bg-gray-700 text-white text-[10px] rounded-lg px-2.5 py-2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10 flex flex-col gap-1.5">
+                    <div className="flex justify-between items-center">
+                      <span className="flex items-center gap-1.5">
+                        <span className="w-4 h-4 rounded-full bg-sky-400 grid place-items-center text-[10px] font-bold text-white flex-shrink-0 leading-none">
+                          1
+                        </span>
+                        <span className="text-white">잔여 시간</span>
+                      </span>
+                      <span>{minutesToHHMM(neededMinutes)}</span>
+                    </div>
+
+                    <div className="border-t border-gray-500 my-0.5" />
+
+                    <div className="flex items-center gap-1.5">
+                      <span className="w-4 h-4 rounded-full bg-indigo-400 grid place-items-center text-[10px] font-bold text-white flex-shrink-0 leading-none">
+                        2
+                      </span>
+                      <span className="text-white">남은 근무일 수</span>
+                    </div>
+                    <div className="flex justify-between gap-3 pl-5">
+                      <span className="text-gray-300">근무일 수</span>
+                      <span>{workdayCount}일</span>
+                    </div>
+                    <div className="flex justify-between gap-3 pl-5">
+                      <span className="text-gray-300">
+                        − 근무일 중 결과 존재일 수
+                      </span>
+                      <span>{workedDayCount}일</span>
+                    </div>
+                    <div className="flex justify-between gap-3 pl-5">
+                      <span className="text-white">= 남은 근무일 수</span>
+                      <span>{remainingDayCount}일</span>
+                    </div>
+
+                    <div className="border-t border-gray-500 my-0.5" />
+
+                    <div className="flex flex-col gap-0.5">
+                      <span className="flex items-center gap-1.5">
+                        <span className="w-4 h-4 rounded-full bg-emerald-500 grid place-items-center flex-shrink-0">
+                          <Equal
+                            size={11}
+                            strokeWidth={2.5}
+                            className="block"
+                          />
+                        </span>
+                        <span className="text-white">
+                          잔여 시간 ÷ 남은 근무일 수
+                        </span>
+                      </span>
+                      <div className="flex justify-between items-center pl-5">
+                        <span className="text-white">
+                          = 남은 근무일 하루 기대 시간 (올림)
+                        </span>
+                        <span>{neededDailyLabel}</span>
+                      </div>
+                    </div>
+                  </span>
+                </span>
+              </p>
+              <p className="text-xl font-bold text-gray-900">
+                {neededDailyLabel}
               </p>
             </div>
 
