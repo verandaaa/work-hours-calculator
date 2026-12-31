@@ -56,7 +56,10 @@ export function NewPatchModal({ onClose }: { onClose: () => void }) {
     onClose();
   };
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
+    <div
+      data-modal
+      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center"
+    >
       <div
         className="absolute inset-0 bg-black/30 backdrop-blur-sm"
         onClick={handleClose}
